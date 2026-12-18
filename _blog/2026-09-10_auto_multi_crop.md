@@ -15,6 +15,10 @@ Scanning stacks of old family photos on a flatbed scanner (3–4 photos per shee
 
 **[View Source on GitHub (gchenfc/Auto-Multi-Crop-GC) →](https://github.com/gchenfc/Auto-Multi-Crop-GC)**
 
+![Crop Quad Editor showing detected photo boundaries on a scan sheet](/blog/images/auto_multi_crop_editor.jpg){: style="width: 100%; border-radius: 8px; margin: 12px 0;" }
+
+![Cropped Photo Gallery with rotation controls and AI auto-rotate](/blog/images/auto_multi_crop_gallery.png){: style="width: 100%; border-radius: 8px; margin: 12px 0;" }
+
 ### How It Works
 This version runs as a **local Python CLI and local HTTP web server** (`photo_cropper.py` + `preview.html`) that reads and writes directly to your local scan folders:
 

@@ -18,6 +18,10 @@ This new **Browser Edition** ports the entire computer vision and AI pipeline to
 
 **[Launch Auto Multi-Crop GC →](https://auto-multi-crop-gc.gerry-chen.com)**
 
+![Crop Quad Editor in the 100% client-side browser SPA](/blog/images/auto_multi_crop_editor.jpg){: style="width: 100%; border-radius: 8px; margin: 12px 0;" }
+
+![Cropped Photo Gallery with AI Auto-Rotate and ZIP export](/blog/images/auto_multi_crop_gallery.png){: style="width: 100%; border-radius: 8px; margin: 12px 0;" }
+
 ### What's New in the Browser Edition
 - **Zero-Backend Architecture (`web/`)**:
   - **OpenCV.js WASM Worker (`cv-worker.js`)**: Runs the exact same contour segmentation, merged-photo splitting, Sobel + RANSAC sub-pixel edge fitting, tight bounding-box perspective warping, and rotation inside a dedicated Web Worker.
