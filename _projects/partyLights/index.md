@@ -24,4 +24,4 @@ Each year, Brownstone (my living group), hosts an open party: Moonstone.  This y
 
 Click <a href="partylights.ino">here</a> for the Arduino code.
 
-Click <a href="PartyLights">here</a> for the Eagle PCB files.
+Click <a href="https://github.com/gchenfc/gerrysworld2/tree/master/_projects/partyLights/PartyLights">here</a> for the Eagle PCB files.

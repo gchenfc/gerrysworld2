@@ -309,7 +309,7 @@ stylesheets: ["/css/blogPost.css", "style.css"]
 
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" role="doc-bibliography">
 <div id="ref-epa_co2e" class="csl-entry" role="doc-biblioentry">
-<div class="csl-left-margin">[1] </div><div class="csl-right-inline">US Environmental Protection Agency (EPA), <span>“<a href="\url{https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator}">Greenhouse gas equivalencies calculator</a>.”</span> 2022.</div>
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">US Environmental Protection Agency (EPA), <span>“<a href="https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator">Greenhouse gas equivalencies calculator</a>.”</span> 2022.</div>
 </div>
 <div id="ref-fart_concentration" class="csl-entry" role="doc-biblioentry">
 <div class="csl-left-margin">[2] </div><div class="csl-right-inline">F. Suarez, J. Furne, J. Springfield, and M. Levitt, <span>“<a href="https://doi.org/10.1152/ajpgi.1997.272.5.G1028">Insights into human colonic physiology obtained from the study of flatus composition.</a>”</span> <em>Am J Physiol</em>, vol. 272, no. 5 Pt 1, pp. G1028–33, May 1997.</div>

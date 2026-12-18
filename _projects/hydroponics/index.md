@@ -52,16 +52,16 @@ stylesheets: ["/css/projectPost.css", "/css/publication.css"]
       </div>
       <div class="links">
         {% assign mylinks = "false" %}
-        {% if publication.PDF %} [<a class="link-style" href="{{publication.PDF}}">PDF</a>] {% assign mylinks = "true" %} {% endif %}
-        {% if publication.Poster %} [<a class="link-style" href="{{publication.Poster}}">Poster</a>] {% assign mylinks = "true" %} {% endif %}
-        {% if publication.pptx %} [<a class="link-style" href="{{publication.pptx}}">pptx</a>] {% assign mylinks = "true" %} {% endif %}
-        {% if publication.Code %} [<a class="link-style" href="{{publication.Code}}">Code</a>] {% assign mylinks = "true" %} {% endif %}
-        {% if publication.Video %} [<a class="link-style" href="{{publication.Video}}">Video</a>] {% assign mylinks = "true" %} {% endif %}
-        {% if publication.DOI %} [<a class="link-style" href="{{publication.DOI}}">DOI</a>] {% assign mylinks = "true" %} {% endif %}
-        {% if publication.arxiv %} [<a class="link-style" href="{{publication.arxiv}}">arXiv</a>] {% assign mylinks = "true" %} {% endif %}
-        {% if publication.zip %} [<a class="link-style" href="{{publication.zip}}">zip</a>] {% assign mylinks = "true" %} {% endif %}
+        {% if publication.PDF %} {% assign u = publication.PDF %}{% assign u0 = u | slice: 0 %}{% unless u contains '://' or u0 == '/' %}{% assign u = '/publications/' | append: u %}{% endunless %}[<a class="link-style" href="{{u}}">PDF</a>] {% assign mylinks = "true" %} {% endif %}
+        {% if publication.Poster %} {% assign u = publication.Poster %}{% assign u0 = u | slice: 0 %}{% unless u contains '://' or u0 == '/' %}{% assign u = '/publications/' | append: u %}{% endunless %}[<a class="link-style" href="{{u}}">Poster</a>] {% assign mylinks = "true" %} {% endif %}
+        {% if publication.pptx %} {% assign u = publication.pptx %}{% assign u0 = u | slice: 0 %}{% unless u contains '://' or u0 == '/' %}{% assign u = '/publications/' | append: u %}{% endunless %}[<a class="link-style" href="{{u}}">pptx</a>] {% assign mylinks = "true" %} {% endif %}
+        {% if publication.Code %} {% assign u = publication.Code %}{% assign u0 = u | slice: 0 %}{% unless u contains '://' or u0 == '/' %}{% assign u = '/publications/' | append: u %}{% endunless %}[<a class="link-style" href="{{u}}">Code</a>] {% assign mylinks = "true" %} {% endif %}
+        {% if publication.Video %} {% assign u = publication.Video %}{% assign u0 = u | slice: 0 %}{% unless u contains '://' or u0 == '/' %}{% assign u = '/publications/' | append: u %}{% endunless %}[<a class="link-style" href="{{u}}">Video</a>] {% assign mylinks = "true" %} {% endif %}
+        {% if publication.DOI %} {% assign u = publication.DOI %}{% assign u0 = u | slice: 0 %}{% unless u contains '://' or u0 == '/' %}{% assign u = '/publications/' | append: u %}{% endunless %}[<a class="link-style" href="{{u}}">DOI</a>] {% assign mylinks = "true" %} {% endif %}
+        {% if publication.arxiv %} {% assign u = publication.arxiv %}{% assign u0 = u | slice: 0 %}{% unless u contains '://' or u0 == '/' %}{% assign u = '/publications/' | append: u %}{% endunless %}[<a class="link-style" href="{{u}}">arXiv</a>] {% assign mylinks = "true" %} {% endif %}
+        {% if publication.zip %} {% assign u = publication.zip %}{% assign u0 = u | slice: 0 %}{% unless u contains '://' or u0 == '/' %}{% assign u = '/publications/' | append: u %}{% endunless %}[<a class="link-style" href="{{u}}">zip</a>] {% assign mylinks = "true" %} {% endif %}
         {% for link in publication.links %}
-          [<a class="link-style" href="{{link[1]}}">{{link[0]}}</a>] {% assign mylinks = "true" %}
+          {% assign u = link[1] %}{% assign u0 = u | slice: 0 %}{% unless u contains '://' or u0 == '/' %}{% assign u = '/publications/' | append: u %}{% endunless %}[<a class="link-style" href="{{u}}">{{link[0]}}</a>] {% assign mylinks = "true" %}
         {% endfor %}
         {% if mylinks == "false" %}
           <p>Contact me for further information.</p>
