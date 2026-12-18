@@ -2,7 +2,7 @@
 title: "Auto Multi-Crop GC: In-Browser Photo Scan Cropper"
 postType: "miniproject"
 description: "Automatically detect, perspective-crop, and AI auto-rotate individual photos from multi-photo flatbed scans—100% client-side in your browser."
-date: Dec 18, 2026
+date: Sep 12, 2026
 tags:
   - computer-vision
   - opencv
