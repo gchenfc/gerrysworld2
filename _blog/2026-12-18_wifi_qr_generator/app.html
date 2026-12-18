@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wi-Fi QR Code Generator</title>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- qrcode-generator library (client-side only, zero network calls for credentials) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Print-friendly styles: isolate only the guest Wi-Fi card */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area {
+        box-shadow: none !important;
+        border: 1.5px solid #e2e8f0 !important;
+        margin: 40px auto !important;
+        max-width: 400px !important;
+        page-break-inside: avoid;
+      }
+    }
+    /* Smooth QR SVG scaling */
+    #qr-container svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <!-- Header -->
+    <header class="no-print mb-8 sm:mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium mb-3">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          100% Client-Side &bull; Private by Design
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          Wi-Fi QR Code Generator
+        </h1>
+        <p class="mt-1.5 text-sm sm:text-base text-slate-600">
+          Create a scannable QR code and printable guest card. Your credentials never leave this browser.
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Layout -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Left Column: Form Controls -->
+      <section class="no-print lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="space-y-5">
+          <!-- SSID Input -->
+          <div>
+            <label for="ssid" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Network Name (SSID)
+            </label>
+            <input
+              type="text"
+              id="ssid"
+              placeholder="e.g., Home_Guest_WiFi"
+              autocomplete="off"
+              spellcheck="false"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 transition"
+            />
+          </div>
+
+          <!-- Password Input with Show/Hide Toggle -->
+          <div id="password-group">
+            <label for="password" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Password
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="password"
+                placeholder="Enter Wi-Fi password"
+                autocomplete="off"
+                spellcheck="false"
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 pr-12 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 transition"
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                aria-label="Toggle password visibility"
+                class="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-slate-600 focus:outline-none"
+              >
+                <!-- Eye Icon (Show) -->
+                <svg id="eye-icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <!-- Eye Off Icon (Hide) -->
+                <svg id="eye-off-icon" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Encryption Type Dropdown -->
+          <div>
+            <label for="encryption" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Encryption Type
+            </label>
+            <select
+              id="encryption"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 transition"
+            >
+              <option value="WPA" selected>WPA / WPA2 / WPA3 (Default)</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">None / Open Network</option>
+            </select>
+          </div>
+
+          <!-- Checkboxes -->
+          <div class="space-y-3 pt-1">
+            <label class="flex items-center gap-3 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="hidden"
+                class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+              />
+              <span class="text-sm text-slate-700">Hidden network (SSID not broadcast)</span>
+            </label>
+
+            <label class="flex items-center gap-3 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="show-password-card"
+                checked
+                class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+              />
+              <span class="text-sm text-slate-700">Show password in plain text on the guest card</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Live Payload Preview -->
+        <div class="pt-5 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Formatted Wi-Fi QR String
+            </span>
+            <button
+              type="button"
+              id="copy-payload-btn"
+              class="text-xs font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none transition"
+            >
+              Copy string
+            </button>
+          </div>
+          <div class="rounded-xl bg-slate-900 px-3.5 py-2.5 overflow-x-auto">
+            <code id="payload-preview" class="font-mono text-xs text-emerald-400 whitespace-pre">WIFI:T:WPA;S:;P:;H:false;;</code>
+          </div>
+        </div>
+
+        <!-- Privacy Note -->
+        <p class="text-xs text-slate-500 leading-relaxed flex items-start gap-2">
+          <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Everything runs strictly inside your browser using local JavaScript. No network credentials are sent to any server or third-party API.
+        </p>
+      </section>
+
+      <!-- Right Column: Guest Wi-Fi Card Preview & Actions -->
+      <section class="lg:col-span-6 flex flex-col items-center">
+        <!-- Printable Guest Card -->
+        <div
+          id="print-area"
+          class="w-full max-w-sm bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-200/60 p-7 sm:p-8 text-center"
+        >
+          <!-- Wi-Fi Icon Badge -->
+          <div class="mx-auto w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+            </svg>
+          </div>
+
+          <h2 class="text-lg font-semibold text-slate-900 tracking-tight">Guest Wi-Fi</h2>
+          <p class="text-xs text-slate-500 mt-0.5 mb-5">Scan with your phone's camera to connect</p>
+
+          <!-- QR Code Display Frame -->
+          <div class="mx-auto w-56 h-56 sm:w-60 sm:h-60 p-3 bg-white rounded-2xl border border-slate-200 flex items-center justify-center">
+            <div id="qr-container" class="w-full h-full flex items-center justify-center">
+              <!-- SVG QR Code injected here -->
+            </div>
+          </div>
+
+          <!-- Network Details on Card -->
+          <div class="mt-6 pt-5 border-t border-dashed border-slate-200 space-y-2.5 text-left">
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-xs font-medium uppercase tracking-wider text-slate-400 shrink-0">Network</span>
+              <span id="card-ssid" class="text-sm font-semibold text-slate-900 truncate">Your Network Name</span>
+            </div>
+
+            <div id="card-password-row" class="flex items-baseline justify-between gap-3">
+              <span class="text-xs font-medium uppercase tracking-wider text-slate-400 shrink-0">Password</span>
+              <span id="card-password" class="font-mono text-sm font-medium text-slate-700 break-all text-right">&mdash;</span>
+            </div>
+
+            <div id="card-hidden-badge" class="hidden pt-1 text-center">
+              <span class="inline-block text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-0.5">
+                Hidden Network
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="no-print w-full max-w-sm mt-5 grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            id="download-btn"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-medium text-sm px-4 py-3 shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download PNG
+          </button>
+
+          <button
+            type="button"
+            id="print-btn"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-300 font-medium text-sm px-4 py-3 shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Print Card
+          </button>
+        </div>
+
+        <!-- Feedback Toast (inline message box, never alert) -->
+        <div
+          id="toast"
+          role="status"
+          aria-live="polite"
+          class="no-print mt-3 h-5 text-xs font-medium text-emerald-600 opacity-0 transition-opacity duration-200"
+        ></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * Escapes special characters required by the Wi-Fi QR code specification:
+     * \ ; , : "
+     */
+    function escapeWifiValue(value) {
+      if (!value) return '';
+      return value.replace(/([\\;,:"])/g, '\\$1');
+    }
+
+    // DOM Elements
+    const ssidInput = document.getElementById('ssid');
+    const passwordInput = document.getElementById('password');
+    const passwordGroup = document.getElementById('password-group');
+    const encryptionSelect = document.getElementById('encryption');
+    const hiddenCheckbox = document.getElementById('hidden');
+    const showPasswordCardCheckbox = document.getElementById('show-password-card');
+
+    const togglePasswordBtn = document.getElementById('toggle-password');
+    const eyeIcon = document.getElementById('eye-icon');
+    const eyeOffIcon = document.getElementById('eye-off-icon');
+
+    const payloadPreview = document.getElementById('payload-preview');
+    const copyPayloadBtn = document.getElementById('copy-payload-btn');
+    const qrContainer = document.getElementById('qr-container');
+
+    const cardSsid = document.getElementById('card-ssid');
+    const cardPasswordRow = document.getElementById('card-password-row');
+    const cardPassword = document.getElementById('card-password');
+    const cardHiddenBadge = document.getElementById('card-hidden-badge');
+
+    const downloadBtn = document.getElementById('download-btn');
+    const printBtn = document.getElementById('print-btn');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    /**
+     * Builds the properly formatted Wi-Fi QR payload string.
+     */
+    function getWifiPayload() {
+      const encryption = encryptionSelect.value;
+      const ssid = escapeWifiValue(ssidInput.value);
+      const password = encryption === 'nopass' ? '' : escapeWifiValue(passwordInput.value);
+      const hidden = hiddenCheckbox.checked ? 'true' : 'false';
+
+      return `WIFI:T:${encryption};S:${ssid};P:${password};H:${hidden};;`;
+    }
+
+    /**
+     * Creates a QR code object using qrcode-generator.
+     */
+    function createQrObject(payload) {
+      // Type 0 auto-detects the smallest version needed; 'M' gives solid error correction
+      const qr = qrcode(0, 'M');
+      qr.addData(payload);
+      qr.make();
+      return qr;
+    }
+
+    /**
+     * Updates the live QR string, SVG preview, and printable card details.
+     */
+    function updatePreview() {
+      const encryption = encryptionSelect.value;
+      const isOpenNetwork = encryption === 'nopass';
+
+      // Disable password input gracefully for open networks
+      passwordInput.disabled = isOpenNetwork;
+      passwordGroup.classList.toggle('opacity-50', isOpenNetwork);
+
+      const payload = getWifiPayload();
+      payloadPreview.textContent = payload;
+
+      // Update Card Text
+      const rawSsid = ssidInput.value.trim();
+      cardSsid.textContent = rawSsid || 'Your Network Name';
+      cardHiddenBadge.classList.toggle('hidden', !hiddenCheckbox.checked);
+
+      const shouldShowPasswordOnCard = showPasswordCardCheckbox.checked && !isOpenNetwork;
+      cardPasswordRow.classList.toggle('hidden', !shouldShowPasswordOnCard);
+      cardPassword.textContent = passwordInput.value || '—';
+
+      // Render crisp SVG QR code
+      try {
+        const qr = createQrObject(payload);
+        // cellSize = 6, margin = 0 (padding is provided by container)
+        qrContainer.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+      } catch (err) {
+        console.error('QR generation failed:', err);
+        qrContainer.innerHTML = '<p class="text-xs text-red-500">Input is too long for a QR code.</p>';
+      }
+    }
+
+    /**
+     * Renders a high-resolution printable Guest Wi-Fi Card onto an offscreen canvas.
+     */
+    function renderCardCanvas() {
+      const payload = getWifiPayload();
+      const qr = createQrObject(payload);
+      const moduleCount = qr.getModuleCount();
+
+      const width = 900;
+      const height = 1140;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      // Card Background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle outer border
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, width - 48, height - 48);
+
+      // Title
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = '700 44px Inter, system-ui, sans-serif';
+      ctx.fillText('Guest Wi-Fi', width / 2, 130);
+
+      // Subtitle
+      ctx.fillStyle = '#64748b';
+      ctx.font = '400 24px Inter, system-ui, sans-serif';
+      ctx.fillText('Scan with your phone’s camera to connect', width / 2, 175);
+
+      // Draw QR Code centered
+      const qrSize = 560;
+      const qrX = (width - qrSize) / 2;
+      const qrY = 230;
+      const cellSize = qrSize / moduleCount;
+
+      // Quiet zone border
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(qrX - 28, qrY - 28, qrSize + 56, qrSize + 56);
+
+      ctx.fillStyle = '#0f172a';
+      for (let row = 0; row < moduleCount; row++) {
+        for (let col = 0; col < moduleCount; col++) {
+          if (qr.isDark(row, col)) {
+            ctx.fillRect(
+              Math.floor(qrX + col * cellSize),
+              Math.floor(qrY + row * cellSize),
+              Math.ceil(cellSize),
+              Math.ceil(cellSize)
+            );
+          }
+        }
+      }
+
+      // Dashed divider
+      const dividerY = 885;
+      ctx.beginPath();
+      ctx.setLineDash([8, 8]);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.moveTo(110, dividerY);
+      ctx.lineTo(width - 110, dividerY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Network Name row
+      const labelX = 110;
+      const valueX = width - 110;
+      const rawSsid = ssidInput.value.trim() || 'Your Network Name';
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 20px Inter, system-ui, sans-serif';
+      ctx.fillText('NETWORK', labelX, 955);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '600 28px Inter, system-ui, sans-serif';
+      ctx.fillText(rawSsid, valueX, 955);
+
+      // Optional Password row
+      const isOpen = encryptionSelect.value === 'nopass';
+      if (showPasswordCardCheckbox.checked && !isOpen) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 20px Inter, system-ui, sans-serif';
+        ctx.fillText('PASSWORD', labelX, 1020);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#334155';
+        ctx.font = '500 26px "JetBrains Mono", monospace';
+        ctx.fillText(passwordInput.value || '—', valueX, 1020);
+      }
+
+      if (hiddenCheckbox.checked) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#b45309';
+        ctx.font = '500 20px Inter, system-ui, sans-serif';
+        ctx.fillText('Hidden Network', width / 2, 1075);
+      }
+
+      return { canvas, rawSsid };
+    }
+
+    /**
+     * Downloads the rendered Guest Wi-Fi Card as a PNG.
+     */
+    function downloadCardAsPng() {
+      try {
+        const { canvas, rawSsid } = renderCardCanvas();
+        const safeName = (rawSsid || 'wifi').replace(/[^a-z0-9_-]/gi, '_').toLowerCase();
+        const link = document.createElement('a');
+        link.download = `${safeName}-wifi-qr.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('PNG card downloaded!');
+      } catch (err) {
+        console.error('PNG export failed:', err);
+        showToast('Could not generate PNG.');
+      }
+    }
+
+    /**
+     * Prints the Guest Wi-Fi Card. When embedded in a same-origin iframe (e.g., iOS Safari),
+     * injects the rendered card image into the parent document so only the card prints.
+     */
+    function printCard() {
+      if (window.self !== window.top) {
+        try {
+          const parentDoc = window.parent.document;
+          const dataUrl = renderCardCanvas().canvas.toDataURL('image/png');
+
+          let printRoot = parentDoc.getElementById('wifi-qr-print-root');
+          if (!printRoot) {
+            printRoot = parentDoc.createElement('div');
+            printRoot.id = 'wifi-qr-print-root';
+            const imgEl = parentDoc.createElement('img');
+            imgEl.alt = 'Guest Wi-Fi Card';
+            printRoot.appendChild(imgEl);
+            parentDoc.body.appendChild(printRoot);
+          }
+
+          const img = printRoot.querySelector('img');
+          const triggerPrint = () => {
+            parentDoc.body.classList.add('printing-wifi-card');
+            window.parent.addEventListener(
+              'afterprint',
+              () => parentDoc.body.classList.remove('printing-wifi-card'),
+              { once: true }
+            );
+            window.parent.print();
+          };
+
+          img.onload = triggerPrint;
+          img.src = dataUrl;
+          if (img.complete) {
+            img.onload = null;
+            triggerPrint();
+          }
+          return;
+        } catch (err) {
+          // Cross-origin embed fallback
+        }
+      }
+      window.print();
+    }
+
+    // Event Listeners
+    [ssidInput, passwordInput, encryptionSelect, hiddenCheckbox, showPasswordCardCheckbox].forEach((el) => {
+      el.addEventListener('input', updatePreview);
+      el.addEventListener('change', updatePreview);
+    });
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      eyeIcon.classList.toggle('hidden', isPassword);
+      eyeOffIcon.classList.toggle('hidden', !isPassword);
+    });
+
+    copyPayloadBtn.addEventListener('click', () => {
+      const text = payloadPreview.textContent;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('QR payload copied to clipboard!');
+      } catch (err) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(temp);
+    });
+
+    downloadBtn.addEventListener('click', downloadCardAsPng);
+    printBtn.addEventListener('click', printCard);
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', updatePreview);
+  </script>
+</body>
+</html>
