@@ -1,5 +1,5 @@
 ---
-title: "Auto Multi-Crop GC: Batch Photo Scan Segmenter & Cropper"
+title: "Automatic Photo Cropper v1"
 postType: "miniproject"
 description: "Automatically detect, RANSAC sub-pixel edge-fit, perspective-crop, and AI auto-rotate individual photos from multi-photo flatbed scans using Python and OpenCV."
 date: Sep 10, 2026
@@ -11,7 +11,7 @@ tags:
   - tool
 ---
 
-Scanning stacks of old family photos on a flatbed scanner (3–4 photos per sheet) is fast, but manually cropping and rotating every single photo afterward takes forever. **Auto Multi-Crop GC** automates the entire pipeline using Python and OpenCV, paired with a local web UI for reviewing and fine-tuning crops.
+When I was preparing old family photo scans for my wedding slideshow, I wanted to lay 3–4 printed photos onto the same flatbed scanbed at once and have them automatically cropped and oriented instead of spending hours cropping every photo by hand. I had AI help me build **Auto Multi-Crop GC** to automate the whole pipeline using Python and OpenCV, paired with a local web UI for reviewing and fine-tuning crops.
 
 **[View Source on GitHub (gchenfc/Auto-Multi-Crop-GC) →](https://github.com/gchenfc/Auto-Multi-Crop-GC)**
 

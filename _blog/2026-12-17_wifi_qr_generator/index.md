@@ -2,7 +2,7 @@
 title: "Wi-Fi QR Code Generator"
 postType: "miniproject"
 description: "Create a scannable Wi-Fi QR code and printable guest card, 100% client-side in your browser."
-date: Dec 18, 2026
+date: Dec 17, 2026
 tags:
   - wifi
   - qr-code

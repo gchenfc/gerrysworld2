@@ -1,5 +1,5 @@
 ---
-title: "Auto Multi-Crop GC (Browser Edition): 100% Client-Side Photo Cropper"
+title: "Automatic Photo Cropper v2: Client Side"
 postType: "miniproject"
 description: "An upgrade to Auto Multi-Crop GC that runs OpenCV.js WASM and EfficientNetV2 ONNX entirely in your browser—no Python server required."
 date: Dec 18, 2026
@@ -12,7 +12,7 @@ tags:
   - privacy
 ---
 
-Back in September, I built [Auto Multi-Crop GC](/blog/2026-09-10_auto_multi_crop) as a Python CLI + local web server for batch-cropping flatbed photo scans. While native Python is great for huge local archives, requiring `opencv-python` and a local server made it inconvenient to share or use on any machine.
+Back in September, when I was preparing old photo scans for my wedding slideshow, I had AI build [Automatic Photo Cropper v1](/blog/2026-09-10_auto_multi_crop) so I could scan multiple photos on the same flatbed scanbed and automatically crop and orient them. While native Python is great for huge local archives, requiring `opencv-python` and a local server made it inconvenient to share or use on any machine.
 
 This new **Browser Edition** ports the entire computer vision and AI pipeline to run **100% client-side in your browser**—no Python, no backend server, and your family photos never leave your device.
 
