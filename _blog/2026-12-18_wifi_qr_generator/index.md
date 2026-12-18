@@ -41,7 +41,7 @@ tags:
   }
 </style>
 
-A 100% client-side Wi-Fi QR code generator and printable guest card maker. Everything runs locally in your browser—your network name and password never leave your device.
+A 100% free, no-ads, simple, easy, no-fuss, no-hassle, no-catch Wi-Fi QR code generator and printable guest card maker. Everything runs 100% client-side in your browser—no sign-ups, no tracking, and your network name and password never leave your device.
 
 You can use the embedded tool below or [open it full-page](app.html).
 
