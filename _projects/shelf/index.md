@@ -25,7 +25,7 @@ It's quite sturdy - I have no qualms about it falling over and don't worry when 
 * 2x 10' copper pipe (1/2" diameter) - $7.82 each @ [Home Depot](https://www.homedepot.com/p/Cerro-1-2-in-x-10-ft-Copper-Type-M-Hard-Temper-Straight-Pipe-1-2-M-10/100354198)
 * 5 ft<sup>2</sup> wood board (I used some leftover from a 4'x8' "Eucaboard", but this can and should be customized to taste!) - $4.12 [Lauan Plywood](https://www.lowes.com/pd/1-4-in-Lauan-Plywood-Application-as-2-X-2/1000068901), $4.99 [Hardboard](https://www.homedepot.com/p/Hardboard-Tempered-Common-1-8-in-x-2-ft-x-4-ft-Actual-0-125-in-x-23-75-in-x-47-75-in-7005015/202088786), $3.72 [MDF board](https://www.homedepot.com/p/1-4-in-x-2-ft-x-2-ft-Medium-Density-Fiber-Board-1508102/205881910), $7.95 [MDF shelving](https://www.homedepot.com/p/3-4-in-x-11-1-4-in-x-8-ft-Shelving-MDF-Board-83224/302602708)
 * 1/4"-20 x 3/8" machine screws/bolts (a smaller diameter would probably be cheaper, but I'm partial to 1/4") - $2.20 @ [BoltDepot](https://www.boltdepot.com/Machine_screws_Phillips_pan_head_Zinc_plated_steel_1_4-20.aspx)
-* 20x 3D printed brackets (~250g of PLA: ~$5) *note: you might have to edit the sizing according to the thickness of your wood - [download STL file](shelfclip.stl) - [Autodesk File](http://a360.co/2FbyM3y)
+* 20x 3D printed brackets (~250g of PLA: ~$5) *note: you might have to edit the sizing according to the thickness of your wood - [download STL file](shelfClip.stl) - [Autodesk File](http://a360.co/2FbyM3y)
 
 ## Construction
 ### Step 1: Print brackets

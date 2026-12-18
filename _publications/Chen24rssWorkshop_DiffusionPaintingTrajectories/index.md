@@ -8,7 +8,7 @@ img: "graffiti_1.svg"
 # img: "unconditioned_cropped2.png"
 # img: "unconditioned.png"
 category: "proceedings"
-Poster: "Chen24rssWorkshop_DiffusionPaintingTrajectories/Chen24rssWorkshop_poster.pdf"
+Poster: "Chen24rssWorkshop_DiffusionPaintingTrajectories/Chen24rssWorkshop_Poster.pdf"
 PDF: "Chen24rssWorkshop_DiffusionPaintingTrajectories/Chen24rssWorkshop_DiffusionPaintingTrajectories.pdf"
 links:
   Live Demo: "https://demo.gerry-chen.com/diffusion/"

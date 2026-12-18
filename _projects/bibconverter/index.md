@@ -49,7 +49,7 @@ Some notes:
 * Someday maybe I'll add support for additional styles other than just IEEE.  Pandoc/Lambda can already do it easily, it's just a matter of making a dropdown or something to select which style you want.  I'm too lazy and also don't see myself needing other formats for the foreseeable future.
 
 ## Code
-The [code](bibtest) is very disorganized and lacking documentation.  Contact me if you have any questions.
+The [code](https://github.com/gchenfc/gerrysworld2/tree/master/_projects/bibconverter/bibtest) is very disorganized and lacking documentation.  Contact me if you have any questions.
 
 [pandoc_binaries_zip]: https://drive.google.com/file/d/1SLVYL_mUfnv_LgYtt-kUgQKy6oVkVIJc/view?usp=drive_link
 <!-- [pandoc_binaries_zip]: ./bibtest/pandoc_binaries.zip -->

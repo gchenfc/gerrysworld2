@@ -9,7 +9,7 @@ image: "theirPic.png"
 imageAltText: "surfel map"
 
 sidepic: "theirPic.png"
-sidepicfull: "theirPic.jpg"
+sidepicfull: "theirPic.png"
 sidepicAltText: "surfel map"
 stylesheets: ["/css/projectPost.css", "/css/slideshowGallery.css"]
 ---

@@ -74,7 +74,7 @@ A little bit more specifically, the outline goes in 3 parts:
     Because we didn't mess with A at all, A should still beat C.  Now imagine the "middle" person switches his vote so that B > A: then B should win over A.  But since A would win over C, then we can conclude (with a little more work) that B > A > C so the "middle" person caused B to beat C even though everyone else voted C above B.  Finally, this result should hold regardless of how A is ranked in all the other voters by criteria 2.
 3. It can be shown that the "middle" person in 1 and 2 are the same person, so that "middle" person is a dictator.
 
-[![meme that the "middle" person who can determine the outcome between A vs B and B vs C are the same person, so they can determine the outcome of the entire election (dictator)](https://i.imgflip.com/74vp7h.jpg){: style="width: 80%; max-width: 250px; margin: auto;"}]("https://imgflip.com/i/74vp7h)
+[![meme that the "middle" person who can determine the outcome between A vs B and B vs C are the same person, so they can determine the outcome of the entire election (dictator)](https://i.imgflip.com/74vp7h.jpg){: style="width: 80%; max-width: 250px; margin: auto;"}](https://imgflip.com/i/74vp7h)
 
 <!-- <a href="https://imgflip.com/i/74vp7h"><img src="https://i.imgflip.com/74vp7h.jpg" alt="meme that the 'middle' person who can determine the outcome between A vs B and B vs C are the same person, so they can determine the outcome of the entire election (dictator)"/></a> -->
 
