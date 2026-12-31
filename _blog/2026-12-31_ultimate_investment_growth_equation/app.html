@@ -397,6 +397,20 @@
     }
   }
 
+  // Exact optimal Kelly g(beta*) given x value on current axis
+  function computeKellyG(xVal) {
+    const s2 = state.sigma * state.sigma;
+    const rc = Math.log(1 + state.rf);
+    if (state.axisMode === 'arr') {
+      const arr = xVal + state.rf;
+      if (1 + arr <= 1e-6) return NaN;
+      const excessMu = Math.log(1 + arr) - rc + 0.5 * s2;
+      return rc + (excessMu * excessMu) / (2 * s2);
+    } else {
+      return rc + (xVal * xVal) / (2 * s2);
+    }
+  }
+
   // Exact 0.5x = 1.0x crossover on current x-axis
   function getCrossoverX() {
     const s2 = state.sigma * state.sigma;
@@ -475,6 +489,18 @@
       });
       leg.appendChild(item);
     });
+
+    // Optimal Kelly envelope legend item
+    const kItem = document.createElement('span');
+    kItem.className = 'legend-item' + (state.hidden.has('kelly') ? ' dim' : '');
+    kItem.innerHTML = `<span class="swatch" style="background:#0f172a;height:3px;border-top:2px dashed #0f172a;background:transparent"></span>Kelly (β*)`;
+    kItem.addEventListener('click', () => {
+      if (state.hidden.has('kelly')) state.hidden.delete('kelly');
+      else state.hidden.add('kelly');
+      buildLegend();
+      draw();
+    });
+    leg.appendChild(kItem);
   }
 
   function draw() {
@@ -621,6 +647,26 @@
       ctx.setLineDash([]);
     });
 
+    // Optimal Kelly envelope curve g(beta*)
+    if (!state.hidden.has('kelly')) {
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= steps; i++) {
+        const xv = xMin + (i / steps) * (xMax - xMin);
+        const yv = computeKellyG(xv);
+        if (!Number.isFinite(yv)) continue;
+        const px = xToPx(xv);
+        const py = yToPx(yv);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
     // Hover crosshair
     if (state.hoverX !== null && state.hoverX >= xMin && state.hoverX <= xMax) {
       const hx = xToPx(state.hoverX);
@@ -646,6 +692,22 @@
           ctx.fill();
         }
       });
+
+      if (!state.hidden.has('kelly')) {
+        const ky = computeKellyG(state.hoverX);
+        if (Number.isFinite(ky)) {
+          const py = yToPx(ky);
+          if (py >= pad.top && py <= pad.top + ph) {
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(hx, py, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+      }
     }
 
     ctx.restore();
@@ -683,7 +745,14 @@
     rows.forEach(r => { if (r.g > best.g) best = r; });
 
     const axisName = state.axisMode === 'arr' ? 'ARR − r' : 'μ − r';
+    const kellyG = computeKellyG(xv);
     let html = `<div class="tt-head">${axisName}: ${pct(xv)} &nbsp;|&nbsp; Kelly β* = ${kellyBeta.toFixed(2)}x</div>`;
+    if (!state.hidden.has('kelly') && Number.isFinite(kellyG)) {
+      html += `<div class="tt-row" style="color:#fbbf24;font-weight:700;margin-bottom:3px">
+        <span>Kelly (β*)</span>
+        <span>${pct(kellyG)}</span>
+      </div>`;
+    }
     rows.slice().reverse().forEach(r => {
       const isBest = r.b === best.b;
       html += `<div class="tt-row${isBest ? ' best' : ''}">
