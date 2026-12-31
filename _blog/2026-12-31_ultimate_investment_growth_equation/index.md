@@ -1,7 +1,7 @@
 ---
 title: "The Ultimate Investment Growth Equation"
 postType: "random"
-description: "Deriving the master compounded growth rate equation g(β), connecting leveraged ETF beta slippage, variance drag, and the Kelly criterion—and re-expressing it in terms of ARR, volatility σ, and leverage β."
+description: "For normal people, one equation that ties together return, volatility, beta slippage, and the Kelly criterion—giving better intuition than 'higher return is better' and 'volatility is confusing.'"
 date: Dec 31, 2026
 tags:
   - finance
