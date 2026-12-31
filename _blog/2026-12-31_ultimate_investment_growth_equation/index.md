@@ -1,7 +1,7 @@
 ---
 title: "The Ultimate Investment Growth Equation"
 postType: "random"
-description: "For normal people, one equation that ties together return, volatility, beta slippage, and the Kelly criterion—giving better intuition than 'higher return is better' and 'volatility is confusing.'"
+description: "One equation that ties together return, volatility, beta slippage, and the Kelly criterion gives better intuition than just 'higher return is better'."
 date: Dec 31, 2026
 tags:
   - finance
