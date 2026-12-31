@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Compounded Growth Rate (g) vs. Excess Annualized Return (ARR − r)</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --highlight: #059669;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+  h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .subtitle {
+    margin: 0 0 14px 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr auto;
+    gap: 14px 20px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .controls { grid-template-columns: 1fr; }
+  }
+  .control-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .control-group label span.val {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .pill {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--accent); }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .toggle-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .toggle-group .tg-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .segmented button {
+    border: none;
+    background: transparent;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .segmented button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .readout-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 640px) {
+    .readout-bar { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .card .k {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .card .v {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card .s {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .chart-wrap {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    padding: 10px;
+    margin-bottom: 16px;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 430px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 8px 6px 2px;
+    font-size: 0.78rem;
+    justify-content: center;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+    opacity: 1;
+  }
+  .legend-item.dim { opacity: 0.35; }
+  .swatch {
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.94);
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    display: none;
+    z-index: 10;
+    min-width: 185px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tooltip .tt-head {
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255,255,255,0.16);
+    padding-bottom: 4px;
+    margin-bottom: 5px;
+  }
+  .tooltip .tt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tooltip .tt-row.best {
+    color: #4ade80;
+    font-weight: 700;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th {
+    background: var(--surface);
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.active-row { background: var(--accent-soft); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Compounded Growth Rate (g) vs. Excess Return</h2>
+  <p class="subtitle">
+    Interactive curves for <strong>g(&beta;) = r<sub>c</sub> + &beta;(ln(1 + ARR) &minus; r<sub>c</sub>) &minus; &frac12;&beta;(&beta; &minus; 1)&sigma;&sup2;</strong> across &beta; &isin; [&minus;1.0, 3.0]. Hover or tap to inspect; click legend items to toggle curves.
+  </p>
+
+  <div class="controls">
+    <div class="control-group">
+      <label for="sigmaSlider">
+        <span>Annual Volatility (&sigma;)</span>
+        <span class="val" id="sigmaVal">50%</span>
+      </label>
+      <input id="sigmaSlider" type="range" min="10" max="120" step="1" value="50" />
+      <div class="pills" id="sigmaPills">
+        <button class="pill" data-sigma="15">15% Broad Index</button>
+        <button class="pill" data-sigma="30">30% Large-Cap Tech</button>
+        <button class="pill active" data-sigma="50">50% Volatile Stock</button>
+        <button class="pill" data-sigma="70">70% High-Beta / Crypto</button>
+        <button class="pill" data-sigma="100">100% Extreme</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label for="rfSlider">
+        <span>Risk-Free Rate (r)</span>
+        <span class="val" id="rfVal">4.0%</span>
+      </label>
+      <input id="rfSlider" type="range" min="0" max="10" step="0.25" value="4" />
+      <div class="pills" id="rfPills">
+        <button class="pill" data-rf="0">0%</button>
+        <button class="pill" data-rf="2">2%</button>
+        <button class="pill active" data-rf="4">4%</button>
+        <button class="pill" data-rf="5">5%</button>
+      </div>
+    </div>
+
+    <div class="toggle-group">
+      <span class="tg-label">Horizontal Axis</span>
+      <div class="segmented" id="axisToggle">
+        <button class="active" data-mode="arr">ARR &minus; r</button>
+        <button data-mode="mu">&mu; &minus; r</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="readout-bar">
+    <div class="card">
+      <div class="k">0.5x = 1.0x Crossover</div>
+      <div class="v" id="crossMain">—</div>
+      <div class="s" id="crossSub">—</div>
+    </div>
+    <div class="card">
+      <div class="k">0.5x Rebalancing Bonus</div>
+      <div class="v" id="bonusVal">—</div>
+      <div class="s">+&frac18;&sigma;&sup2; pure Shannon's Demon lift</div>
+    </div>
+    <div class="card">
+      <div class="k">2x vs 1x Beta Slippage</div>
+      <div class="v" id="slip2xVal">—</div>
+      <div class="s">&minus;&sigma;&sup2; extra drag at &beta; = 2 (3x is &minus;3&sigma;&sup2;)</div>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="chart"></canvas>
+    <div class="tooltip" id="tooltip"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Asset Volatility (&sigma;)</th>
+          <th>Variance (&sigma;&sup2;)</th>
+          <th>0.5x = 1x Threshold (ARR &minus; r)</th>
+          <th>Break-Even 1x ARR</th>
+          <th>Break-Even Drift (&mu;)</th>
+          <th>0.5x Bonus (+&frac18;&sigma;&sup2;)</th>
+        </tr>
+      </thead>
+      <tbody id="refTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(() => {
+  const BETAS = [-1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
+  const COLORS = {
+    '-1':  '#94a3b8',
+    '-0.5':'#cbd5e1',
+    '0':   '#64748b',
+    '0.5': '#059669',
+    '1':   '#2563eb',
+    '1.5': '#7c3aed',
+    '2':   '#ea580c',
+    '2.5': '#dc2626',
+    '3':   '#991b1b'
+  };
+  const PRESETS = [
+    { sigma: 15, label: '15% (Broad Index)' },
+    { sigma: 30, label: '30% (Large-Cap Tech)' },
+    { sigma: 50, label: '50% (Volatile Stock)' },
+    { sigma: 70, label: '70% (High-Beta / Crypto)' },
+    { sigma: 100, label: '100% (Extreme Volatility)' }
+  ];
+
+  const state = {
+    sigma: 0.50,
+    rf: 0.04,
+    axisMode: 'arr', // 'arr' => (ARR - r), 'mu' => (mu - r)
+    hidden: new Set(),
+    hoverX: null
+  };
+
+  const canvas = document.getElementById('chart');
+  const ctx = canvas.getContext('2d');
+  const tooltip = document.getElementById('tooltip');
+  const sigmaSlider = document.getElementById('sigmaSlider');
+  const rfSlider = document.getElementById('rfSlider');
+  const sigmaVal = document.getElementById('sigmaVal');
+  const rfVal = document.getElementById('rfVal');
+
+  // X-axis domain
+  function getDomain() {
+    if (state.axisMode === 'arr') {
+      return { xMin: -0.25, xMax: 0.60, yMin: -0.60, yMax: 0.60 };
+    }
+    return { xMin: -0.25, xMax: 0.85, yMin: -0.60, yMax: 0.60 };
+  }
+
+  // Exact g(beta) given x value on current axis
+  function computeG(beta, xVal) {
+    const s2 = state.sigma * state.sigma;
+    const rc = Math.log(1 + state.rf);
+    if (state.axisMode === 'arr') {
+      const arr = xVal + state.rf;
+      if (1 + arr <= 1e-6) return NaN;
+      const g1x = Math.log(1 + arr);
+      return rc + beta * (g1x - rc) - 0.5 * beta * (beta - 1) * s2;
+    } else {
+      // xVal = mu - r_c (or mu - r)
+      const excessMu = xVal;
+      return rc + beta * excessMu - 0.5 * beta * beta * s2;
+    }
+  }
+
+  // Exact 0.5x = 1.0x crossover on current x-axis
+  function getCrossoverX() {
+    const s2 = state.sigma * state.sigma;
+    const rc = Math.log(1 + state.rf);
+    if (state.axisMode === 'arr') {
+      // g1x - rc = 0.25 * s2  =>  ARR = exp(rc + 0.25*s2) - 1
+      const arrCross = Math.exp(rc + 0.25 * s2) - 1;
+      return arrCross - state.rf;
+    } else {
+      return 0.75 * s2;
+    }
+  }
+
+  function pct(v, digits = 1) {
+    return (v * 100 >= 0 ? '+' : '') + (v * 100).toFixed(digits) + '%';
+  }
+  function pctPlain(v, digits = 1) {
+    return (v * 100).toFixed(digits) + '%';
+  }
+
+  function updateReadoutsAndTable() {
+    const s = state.sigma;
+    const s2 = s * s;
+    const rc = Math.log(1 + state.rf);
+    const arrCross = Math.exp(rc + 0.25 * s2) - 1;
+    const arrExcess = arrCross - state.rf;
+    const muCross = rc + 0.75 * s2;
+
+    if (state.axisMode === 'arr') {
+      document.getElementById('crossMain').textContent = `ARR − r = ${pct(arrExcess)}`;
+      document.getElementById('crossSub').textContent = `1x ARR = ${pctPlain(arrCross)} (below this, 0.5x wins)`;
+    } else {
+      document.getElementById('crossMain').textContent = `μ − r = ${pct(0.75 * s2)}`;
+      document.getElementById('crossSub').textContent = `μ = ${pctPlain(muCross)} (below this, 0.5x wins)`;
+    }
+
+    document.getElementById('bonusVal').textContent = `+${pctPlain(0.125 * s2)} / yr`;
+    document.getElementById('slip2xVal').textContent = `−${pctPlain(s2)} / yr`;
+
+    const tbody = document.getElementById('refTableBody');
+    tbody.innerHTML = '';
+    const currentSigmaPct = Math.round(s * 100);
+    PRESETS.forEach(p => {
+      const ps = p.sigma / 100;
+      const ps2 = ps * ps;
+      const aCross = Math.exp(rc + 0.25 * ps2) - 1;
+      const aExc = aCross - state.rf;
+      const mCross = rc + 0.75 * ps2;
+      const tr = document.createElement('tr');
+      if (Math.abs(currentSigmaPct - p.sigma) <= 2) tr.className = 'active-row';
+      tr.innerHTML = `
+        <td>${p.label}</td>
+        <td>${ps2.toFixed(4)}</td>
+        <td>${pct(aExc)}</td>
+        <td>${pctPlain(aCross)}</td>
+        <td>${pctPlain(mCross)}</td>
+        <td>+${pctPlain(0.125 * ps2)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function buildLegend() {
+    const leg = document.getElementById('legend');
+    leg.innerHTML = '';
+    BETAS.forEach(b => {
+      const key = String(b);
+      const item = document.createElement('span');
+      item.className = 'legend-item' + (state.hidden.has(key) ? ' dim' : '');
+      item.innerHTML = `<span class="swatch" style="background:${COLORS[key]};height:${(b===0.5||b===1||b===2)?'4px':'2.5px'}"></span>β = ${b.toFixed(1)}x`;
+      item.addEventListener('click', () => {
+        if (state.hidden.has(key)) state.hidden.delete(key);
+        else state.hidden.add(key);
+        buildLegend();
+        draw();
+      });
+      leg.appendChild(item);
+    });
+  }
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const W = rect.width;
+    const H = rect.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const pad = { top: 22, right: 24, bottom: 44, left: 56 };
+    const pw = W - pad.left - pad.right;
+    const ph = H - pad.top - pad.bottom;
+    const { xMin, xMax, yMin, yMax } = getDomain();
+
+    const xToPx = x => pad.left + ((x - xMin) / (xMax - xMin)) * pw;
+    const yToPx = y => pad.top + ((yMax - y) / (yMax - yMin)) * ph;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Gridlines
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillStyle = '#64748b';
+
+    for (let y = Math.ceil(yMin * 10) / 10; y <= yMax + 1e-9; y += 0.1) {
+      const py = yToPx(y);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, py);
+      ctx.lineTo(pad.left + pw, py);
+      ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(Math.round(y * 100) + '%', pad.left - 8, py);
+    }
+
+    const xStep = (xMax - xMin) > 0.9 ? 0.15 : 0.10;
+    for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax + 1e-9; x += xStep) {
+      const px = xToPx(x);
+      ctx.beginPath();
+      ctx.moveTo(px, pad.top);
+      ctx.lineTo(px, pad.top + ph);
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText((x >= 0 ? '+' : '') + Math.round(x * 100) + '%', px, pad.top + ph + 8);
+    }
+
+    // Zero axes
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.25;
+    if (yMin < 0 && yMax > 0) {
+      const y0 = yToPx(0);
+      ctx.beginPath(); ctx.moveTo(pad.left, y0); ctx.lineTo(pad.left + pw, y0); ctx.stroke();
+    }
+    if (xMin < 0 && xMax > 0) {
+      const x0 = xToPx(0);
+      ctx.beginPath(); ctx.moveTo(x0, pad.top); ctx.lineTo(x0, pad.top + ph); ctx.stroke();
+    }
+
+    // Axis titles
+    ctx.fillStyle = '#334155';
+    ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    const xLabel = state.axisMode === 'arr'
+      ? 'Excess Annualized Return (ARR − r)'
+      : 'Excess Arithmetic Drift (μ − r)';
+    ctx.fillText(xLabel, pad.left + pw / 2, H - 4);
+
+    ctx.save();
+    ctx.translate(15, pad.top + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('Compounded Growth Rate g(β)', 0, 0);
+    ctx.restore();
+
+    // Clip plot area
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad.left, pad.top, pw, ph);
+    ctx.clip();
+
+    // 0.5x = 1.0x crossover line
+    const crossX = getCrossoverX();
+    if (crossX >= xMin && crossX <= xMax) {
+      const cx = xToPx(crossX);
+      const cy = yToPx(computeG(1.0, crossX));
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, pad.top);
+      ctx.lineTo(cx, pad.top + ph);
+      ctx.stroke();
+      ctx.restore();
+
+      // Crossover dot
+      if (cy >= pad.top && cy <= pad.top + ph) {
+        ctx.fillStyle = '#059669';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Label
+      ctx.fillStyle = '#065f46';
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.textAlign = cx > pad.left + pw * 0.65 ? 'right' : 'left';
+      ctx.textBaseline = 'top';
+      const offset = cx > pad.left + pw * 0.65 ? -6 : 6;
+      ctx.fillText(`0.5x = 1x (${pct(crossX)})`, cx + offset, pad.top + 6);
+    }
+
+    // Curves
+    const steps = 160;
+    BETAS.forEach(b => {
+      const key = String(b);
+      if (state.hidden.has(key)) return;
+      ctx.strokeStyle = COLORS[key];
+      ctx.lineWidth = (b === 0.5 || b === 1.0 || b === 2.0) ? 2.6 : 1.5;
+      if (b === 0.0) ctx.setLineDash([3, 3]);
+      else ctx.setLineDash([]);
+
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= steps; i++) {
+        const xv = xMin + (i / steps) * (xMax - xMin);
+        const yv = computeG(b, xv);
+        if (!Number.isFinite(yv)) continue;
+        const px = xToPx(xv);
+        const py = yToPx(yv);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // Hover crosshair
+    if (state.hoverX !== null && state.hoverX >= xMin && state.hoverX <= xMax) {
+      const hx = xToPx(state.hoverX);
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(hx, pad.top);
+      ctx.lineTo(hx, pad.top + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      BETAS.forEach(b => {
+        const key = String(b);
+        if (state.hidden.has(key)) return;
+        const yv = computeG(b, state.hoverX);
+        if (!Number.isFinite(yv)) return;
+        const py = yToPx(yv);
+        if (py >= pad.top && py <= pad.top + ph) {
+          ctx.fillStyle = COLORS[key];
+          ctx.beginPath();
+          ctx.arc(hx, py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
+
+    ctx.restore();
+  }
+
+  function handlePointer(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const pad = { top: 22, right: 24, bottom: 44, left: 56 };
+    const pw = rect.width - pad.left - pad.right;
+    const xRel = clientX - rect.left - pad.left;
+    if (xRel < 0 || xRel > pw) {
+      state.hoverX = null;
+      tooltip.style.display = 'none';
+      draw();
+      return;
+    }
+    const { xMin, xMax } = getDomain();
+    const xv = xMin + (xRel / pw) * (xMax - xMin);
+    state.hoverX = xv;
+    draw();
+
+    // Compute best beta & optimal Kelly beta*
+    const s2 = state.sigma * state.sigma;
+    const rc = Math.log(1 + state.rf);
+    const excessMu = state.axisMode === 'arr'
+      ? (Math.log(1 + xv + state.rf) - rc + 0.5 * s2)
+      : xv;
+    const kellyBeta = excessMu / s2;
+
+    const rows = BETAS.filter(b => !state.hidden.has(String(b))).map(b => ({
+      b,
+      g: computeG(b, xv)
+    }));
+    let best = rows[0];
+    rows.forEach(r => { if (r.g > best.g) best = r; });
+
+    const axisName = state.axisMode === 'arr' ? 'ARR − r' : 'μ − r';
+    let html = `<div class="tt-head">${axisName}: ${pct(xv)} &nbsp;|&nbsp; Kelly β* = ${kellyBeta.toFixed(2)}x</div>`;
+    rows.slice().reverse().forEach(r => {
+      const isBest = r.b === best.b;
+      html += `<div class="tt-row${isBest ? ' best' : ''}">
+        <span>β = ${r.b.toFixed(1)}x${isBest ? ' ★' : ''}</span>
+        <span>${pct(r.g)}</span>
+      </div>`;
+    });
+    tooltip.innerHTML = html;
+    tooltip.style.display = 'block';
+
+    const ttW = tooltip.offsetWidth || 195;
+    const ttH = tooltip.offsetHeight || 200;
+    let left = (clientX - rect.left) + 14;
+    if (left + ttW > rect.width - 8) left = (clientX - rect.left) - ttW - 14;
+    let top = Math.max(8, Math.min(rect.height - ttH - 8, (clientY - rect.top) - ttH / 2));
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = top + 'px';
+  }
+
+  canvas.addEventListener('mousemove', e => handlePointer(e.clientX, e.clientY));
+  canvas.addEventListener('mouseleave', () => {
+    state.hoverX = null;
+    tooltip.style.display = 'none';
+    draw();
+  });
+  canvas.addEventListener('touchmove', e => {
+    if (e.touches.length) {
+      e.preventDefault();
+      handlePointer(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: false });
+
+  sigmaSlider.addEventListener('input', () => {
+    state.sigma = Number(sigmaSlider.value) / 100;
+    sigmaVal.textContent = sigmaSlider.value + '%';
+    document.querySelectorAll('#sigmaPills .pill').forEach(p => {
+      p.classList.toggle('active', Number(p.dataset.sigma) === Number(sigmaSlider.value));
+    });
+    updateReadoutsAndTable();
+    draw();
+  });
+
+  document.querySelectorAll('#sigmaPills .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = Number(btn.dataset.sigma);
+      sigmaSlider.value = v;
+      state.sigma = v / 100;
+      sigmaVal.textContent = v + '%';
+      document.querySelectorAll('#sigmaPills .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      updateReadoutsAndTable();
+      draw();
+    });
+  });
+
+  rfSlider.addEventListener('input', () => {
+    state.rf = Number(rfSlider.value) / 100;
+    rfVal.textContent = Number(rfSlider.value).toFixed(1) + '%';
+    document.querySelectorAll('#rfPills .pill').forEach(p => {
+      p.classList.toggle('active', Math.abs(Number(p.dataset.rf) - Number(rfSlider.value)) < 0.01);
+    });
+    updateReadoutsAndTable();
+    draw();
+  });
+
+  document.querySelectorAll('#rfPills .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = Number(btn.dataset.rf);
+      rfSlider.value = v;
+      state.rf = v / 100;
+      rfVal.textContent = v.toFixed(1) + '%';
+      document.querySelectorAll('#rfPills .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      updateReadoutsAndTable();
+      draw();
+    });
+  });
+
+  document.querySelectorAll('#axisToggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.axisMode = btn.dataset.mode;
+      document.querySelectorAll('#axisToggle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.hoverX = null;
+      tooltip.style.display = 'none';
+      updateReadoutsAndTable();
+      draw();
+    });
+  });
+
+  window.addEventListener('resize', draw);
+
+  buildLegend();
+  updateReadoutsAndTable();
+  draw();
+})();
+</script>
+</body>
+</html>
