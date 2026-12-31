@@ -622,28 +622,8 @@
       ctx.fillText(`0.5x = 1x (${pct(crossX)})`, cx + offset, pad.top + 6);
     }
 
-    // Optimal Kelly envelope curve g(beta*) — drawn behind fixed-beta lines
-    const steps = 160;
-    if (!state.hidden.has('kelly')) {
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      let started = false;
-      for (let i = 0; i <= steps; i++) {
-        const xv = xMin + (i / steps) * (xMax - xMin);
-        const yv = computeKellyG(xv);
-        if (!Number.isFinite(yv)) continue;
-        const px = xToPx(xv);
-        const py = yToPx(yv);
-        if (!started) { ctx.moveTo(px, py); started = true; }
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
     // Curves
+    const steps = 160;
     BETAS.forEach(b => {
       const key = String(b);
       if (state.hidden.has(key)) return;
@@ -666,6 +646,26 @@
       ctx.stroke();
       ctx.setLineDash([]);
     });
+
+    // Optimal Kelly envelope curve g(beta*)
+    if (!state.hidden.has('kelly')) {
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= steps; i++) {
+        const xv = xMin + (i / steps) * (xMax - xMin);
+        const yv = computeKellyG(xv);
+        if (!Number.isFinite(yv)) continue;
+        const px = xToPx(xv);
+        const py = yToPx(yv);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
     // Hover crosshair
     if (state.hoverX !== null && state.hoverX >= xMin && state.hoverX <= xMax) {
