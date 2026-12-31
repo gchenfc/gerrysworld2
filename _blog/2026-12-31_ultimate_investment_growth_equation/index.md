@@ -123,7 +123,7 @@ Because $g(\beta)$ is a concave-down parabola in $\beta$, taking the derivative 
 
 $$\frac{dg}{d\beta} = (\mu - r) - \beta\sigma^2 = 0 \implies \beta^* = \frac{\mu - r}{\sigma^2}$$
 
-By symmetry of the parabola around $\beta^*$, a $0.5\text{x}$ rebalanced portfolio (50% stock / 50% cash) beats $1\text{x}$ buy-and-hold whenever $\beta^*$ is closer to $0.5$ than to $1.0$:
+By symmetry of the parabola around $\beta^\ast$, a $0.5\text{x}$ rebalanced portfolio (50% stock / 50% cash) beats $1\text{x}$ buy-and-hold whenever $\beta^\ast$ is closer to $0.5$ than to $1.0$:
 
 $$g(0.5) > g(1.0) \iff \beta^* < 0.75 \iff \mu - r < 0.75\,\sigma^2$$
 
