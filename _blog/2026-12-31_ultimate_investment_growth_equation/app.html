@@ -493,7 +493,7 @@
     // Optimal Kelly envelope legend item
     const kItem = document.createElement('span');
     kItem.className = 'legend-item' + (state.hidden.has('kelly') ? ' dim' : '');
-    kItem.innerHTML = `<span class="swatch" style="background:#0f172a;height:3px;border-top:2px dashed #0f172a;background:transparent"></span>Kelly (β*)`;
+    kItem.innerHTML = `<span class="swatch" style="background:transparent;height:0;border-top:2px dotted #0f172a"></span>Kelly (β*)`;
     kItem.addEventListener('click', () => {
       if (state.hidden.has('kelly')) state.hidden.delete('kelly');
       else state.hidden.add('kelly');
@@ -649,9 +649,11 @@
 
     // Optimal Kelly envelope curve g(beta*)
     if (!state.hidden.has('kelly')) {
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([5, 4]);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = 'round';
+      ctx.setLineDash([1.5, 5]);
       ctx.beginPath();
       let started = false;
       for (let i = 0; i <= steps; i++) {
@@ -664,7 +666,7 @@
         else ctx.lineTo(px, py);
       }
       ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.restore();
     }
 
     // Hover crosshair
